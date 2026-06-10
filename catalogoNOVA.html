@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo de Productos</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --border: #e8e8e8;
+    --text: #1a1714;
+    --muted: #7a756e;
+    --accent: #c84b2f;
+    --accent-light: #f5e8e4;
+    --tag-bg: #f5f5f5;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: var(--font-body);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: #0d0d0d;
+    color: #fff;
+    padding: 1rem 2rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid rgba(200,75,47,0.4);
+  }
+
+  .header-left { display: flex; align-items: center; }
+  .header-center { text-align: center; }
+  .header-right { display: flex; justify-content: flex-end; align-items: center; }
+
+  .auth-btn {
+    background: transparent;
+    border: 2px solid rgba(200,75,47,0.6);
+    color: #fff;
+    padding: 0.45rem 1.1rem;
+    border-radius: 20px;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .auth-btn:hover {
+    background: rgba(200,75,47,0.2);
+    border-color: var(--accent);
+  }
+
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #ff8c42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .user-name {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.85);
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .logout-btn {
+    background: none;
+    border: none;
+    color: rgba(255,140,66,0.8);
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: var(--font-body);
+    padding: 0;
+    text-decoration: underline;
+  }
+
+  .logout-btn:hover { color: #ff8c42; }
+
+  .logo {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-align: center;
+    text-transform: uppercase;
+    filter: drop-shadow(0 0 12px rgba(200,75,47,0.5));
+  }
+
+  .logo span { color: #e8a87c; }
+
+  /* FLOATING CART BUBBLE */
+  .cart-btn {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    font-size: 1.6rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(200,75,47,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    z-index: 150;
+  }
+
+  .cart-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 12px 32px rgba(200,75,47,0.5);
+  }
+
+  .cart-btn:active { transform: scale(0.95); }
+
+  .cart-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #fff;
+    color: var(--accent);
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    border: 2px solid var(--accent);
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 100%;
+    margin: 0;
+    padding: 2rem 2.5rem;
+  }
+
+  /* HERO SECTION */
+  .hero {
+    text-align: center;
+    padding: 4rem 1rem 3.5rem;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(160deg, #0d0d0d 0%, #1a0a05 50%, #0d0d0d 100%);
+    margin-bottom: 2rem;
+  }
+
+  /* Speed rays background */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        88deg,
+        transparent,
+        transparent 40px,
+        rgba(200,75,47,0.04) 40px,
+        rgba(200,75,47,0.04) 41px
+      ),
+      repeating-linear-gradient(
+        92deg,
+        transparent,
+        transparent 60px,
+        rgba(255,140,66,0.03) 60px,
+        rgba(255,140,66,0.03) 61px
+      );
+    pointer-events: none;
+  }
+
+  /* Animated speed streaks */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(200,75,47,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-icons {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-icon {
+    font-size: 1.8rem;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px rgba(200,75,47,0.6));
+  }
+
+  .hero-icon:nth-child(2) { animation-delay: 0.4s; }
+  .hero-icon:nth-child(3) { animation-delay: 0.8s; }
+  .hero-icon:nth-child(4) { animation-delay: 1.2s; }
+  .hero-icon:nth-child(5) { animation-delay: 1.6s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* Streaks */
+  .streaks {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .streak {
+    position: absolute;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(200,75,47,0.5), transparent);
+    border-radius: 2px;
+    animation: shoot 2.5s linear infinite;
+    opacity: 0;
+  }
+
+  .streak:nth-child(1) { top: 20%; width: 180px; animation-delay: 0s; }
+  .streak:nth-child(2) { top: 40%; width: 120px; animation-delay: 0.6s; }
+  .streak:nth-child(3) { top: 60%; width: 200px; animation-delay: 1.2s; }
+  .streak:nth-child(4) { top: 75%; width: 140px; animation-delay: 1.8s; }
+  .streak:nth-child(5) { top: 30%; width: 90px;  animation-delay: 2.2s; }
+
+  @keyframes shoot {
+    0%   { left: -220px; opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { left: 110%; opacity: 0; }
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 6vw, 5.2rem);
+    font-weight: 600;
+    line-height: 1.0;
+    background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 35%, #fff 55%, #ff8c42 75%, #c84b2f 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(200,75,47,0.5));
+    display: block;
+    margin-bottom: 0.6rem;
+    letter-spacing: -0.02em;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-sub {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 2.2vw, 1.6rem);
+    font-weight: 400;
+    color: rgba(255,255,255,0.6);
+    display: block;
+    margin-bottom: 1.4rem;
+    letter-spacing: 0.02em;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-tagline {
+    font-family: 'DM Sans', sans-serif;
+    font-style: italic;
+    font-size: clamp(0.9rem, 1.8vw, 1.15rem);
+    font-weight: 300;
+    color: rgba(255,140,66,0.9);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-tagline::before,
+  .hero-tagline::after {
+    content: ' ── ';
+    opacity: 0.5;
+  }
+
+  /* SEARCH & FILTERS */
+  .controls-wrapper {
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.10), 0 1.5px 6px rgba(200,75,47,0.07);
+    padding: 1.5rem 2rem;
+    margin-bottom: 2.5rem;
+    border: 1.5px solid #f0ebe3;
+  }
+
+  .controls-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.7rem;
+    display: block;
+  }
+
+  .controls {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 1.2rem;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 0.85rem 1.2rem 0.85rem 3rem;
+    border: 2px solid #f0ebe3;
+    border-radius: 14px;
+    background: #fafafa;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.04);
+  }
+
+  .search-box input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(200,75,47,0.08), inset 0 2px 6px rgba(0,0,0,0.04);
+    background: #fff;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 1.1rem;
+    pointer-events: none;
+  }
+
+  .filters-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+    display: block;
+  }
+
+  .filters {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 0.65rem 1.8rem;
+    border: 2px solid #eee;
+    border-radius: 14px;
+    background: #fafafa;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.22s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: #fff5f2;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(200,75,47,0.12);
+  }
+
+  .filter-btn.active {
+    background: linear-gradient(135deg, #c84b2f, #e8673a);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(200,75,47,0.35);
+    transform: translateY(-2px);
+  }
+
+  /* RESULTS COUNT */
+  .results-info {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 1.2rem;
+  }
+
+  /* PRODUCT GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    transition: transform 0.25s, box-shadow 0.25s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+  }
+
+  .card-img {
+    width: 100%;
+    aspect-ratio: 1;
+    background: var(--tag-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    color: var(--muted);
+    overflow: hidden;
+  }
+
+  .card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+
+  .card:hover .card-img img {
+    transform: scale(1.05);
+  }
+
+  .card-body { padding: 1rem 1.1rem 1.2rem; flex: 1; display: flex; flex-direction: column; }
+
+  .card-category {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+
+  .card-name {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+    line-height: 1.3;
+  }
+
+  .card-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.5;
+    flex: 1;
+    margin-bottom: 1rem;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .price {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .add-btn {
+    background: var(--text);
+    color: #fff;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 1.4rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.15s;
+    line-height: 1;
+  }
+
+  .add-btn:hover { background: var(--accent); transform: scale(1.1); }
+
+  .no-results {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+    grid-column: 1 / -1;
+  }
+
+  .no-results p { font-size: 1rem; margin-top: 0.5rem; }
+
+  /* CART SIDEBAR */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+  }
+
+  .overlay.open { display: block; }
+
+  .cart-sidebar {
+    position: fixed;
+    top: 0;
+    right: -420px;
+    width: min(420px, 100vw);
+    height: 100vh;
+    background: var(--surface);
+    z-index: 201;
+    display: flex;
+    flex-direction: column;
+    transition: right 0.3s ease;
+    border-left: 1.5px solid var(--border);
+  }
+
+  .cart-sidebar.open { right: 0; }
+
+  .cart-header {
+    padding: 1.5rem;
+    border-bottom: 1.5px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cart-header h2 {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 400;
+  }
+
+  .close-btn {
+    background: var(--tag-bg);
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+  }
+
+  .close-btn:hover { background: var(--border); }
+
+  .cart-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 1.5rem;
+  }
+
+  .cart-item {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cart-item-emoji { font-size: 2rem; }
+
+  .cart-item-info { flex: 1; }
+
+  .cart-item-name { font-size: 0.9rem; font-weight: 500; }
+
+  .cart-item-price { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+  .qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .qty-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .qty-btn:hover { background: var(--border); }
+
+  .qty-num { font-size: 0.9rem; font-weight: 500; min-width: 20px; text-align: center; }
+
+  .cart-footer {
+    padding: 1.2rem 1.5rem;
+    border-top: 1.5px solid var(--border);
+  }
+
+  .cart-total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  .checkout-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.85rem;
+    border-radius: 2rem;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .checkout-btn:hover { background: #a83a20; }
+
+  .empty-cart {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .empty-cart p { margin-top: 0.5rem; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text);
+    color: #fff;
+    padding: 0.7rem 1.5rem;
+    border-radius: 2rem;
+    font-size: 0.9rem;
+    z-index: 300;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 600px) {
+    header { padding: 1rem; }
+    .logo { font-size: 1.3rem; }
+    .container { padding: 1rem; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+  }
+
+  /* ── AUTH MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal-card {
+    background: #fff;
+    border-radius: 24px;
+    width: min(460px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 2.5rem;
+    position: relative;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+    animation: popIn 0.25s ease;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.92) translateY(20px); opacity: 0; }
+    to   { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    background: #f5f5f5;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    transition: background 0.2s;
+  }
+
+  .modal-close:hover { background: #eee; }
+
+  .modal-brand {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .modal-brand-logo {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #1a1714;
+    letter-spacing: 0.05em;
+  }
+
+  .modal-brand-logo span { color: #ff8c42; }
+
+  .modal-tab-group {
+    display: flex;
+    background: #f5f5f5;
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 1.5rem;
+    gap: 4px;
+  }
+
+  .modal-tab {
+    flex: 1;
+    padding: 0.6rem;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .modal-tab.active {
+    background: #fff;
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+  }
+
+  .modal-form { display: none; flex-direction: column; gap: 1rem; }
+  .modal-form.active { display: flex; }
+
+  .m-field { display: flex; flex-direction: column; gap: 0.3rem; }
+
+  .m-field label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.03em;
+  }
+
+  .m-input-wrap { position: relative; }
+
+  .m-input-wrap input {
+    width: 100%;
+    padding: 0.8rem 1rem 0.8rem 2.7rem;
+    border: 2px solid #eee;
+    border-radius: 12px;
+    font-family: var(--font-body);
+    font-size: 0.93rem;
+    color: var(--text);
+    background: #fafafa;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .m-input-wrap input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,75,47,0.08);
+    background: #fff;
+  }
+
+  .m-input-wrap input.valid { border-color: #2a9d5c; }
+  .m-input-wrap input.invalid { border-color: #e63946; }
+
+  .m-icon {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.95rem;
+    pointer-events: none;
+  }
+
+  .m-eye {
+    position: absolute;
+    right: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+    color: var(--muted);
+    padding: 0;
+  }
+
+  /* Pass rules */
+  .m-rules {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.7rem 0.9rem;
+    background: #fafafa;
+    border-radius: 10px;
+    border: 1px solid #eee;
+  }
+
+  .m-rule {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+
+  .m-rule.met { color: #2a9d5c; }
+  .m-rule.fail { color: #e63946; }
+
+  .m-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ccc;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .m-rule.met .m-dot { background: #2a9d5c; }
+  .m-rule.fail .m-dot { background: #e63946; }
+
+  .m-strength { height: 4px; border-radius: 4px; background: #eee; margin-top: 3px; overflow: hidden; }
+  .m-strength-fill { height: 100%; border-radius: 4px; width: 0%; transition: width 0.3s, background 0.3s; }
+
+  .m-submit {
+    width: 100%;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, #c84b2f, #ff8c42);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 6px 18px rgba(200,75,47,0.28);
+    margin-top: 0.2rem;
+  }
+
+  .m-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(200,75,47,0.38); }
+
+  .m-msg {
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: center;
+    display: none;
+  }
+
+  .m-msg.error  { background: #fdf0f0; color: #e63946; border: 1px solid #f5c0c0; display: block; }
+  .m-msg.success{ background: #f0fdf6; color: #2a9d5c; border: 1px solid #b0e8cc; display: block; }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left"></div>
+  <div class="header-center">
+    <div class="logo">NOVA<span>Run</span></div>
+  </div>
+  <div class="header-right" id="authArea">
+    <button class="auth-btn" onclick="openModal('login')">
+      👤 Iniciar sesión
+    </button>
+  </div>
+</header>
+
+<!-- FLOATING CART BUBBLE -->
+<button class="cart-btn" onclick="toggleCart()" title="Ver carrito">
+  🛒
+  <span class="cart-count" id="cartCount">0</span>
+</button>
+
+<div class="container">
+  <div class="hero">
+    <!-- Speed streaks -->
+    <div class="streaks">
+      <div class="streak"></div>
+      <div class="streak"></div>
+      <div class="streak"></div>
+      <div class="streak"></div>
+      <div class="streak"></div>
+    </div>
+    <!-- Running icons -->
+    <div class="hero-icons">
+      <span class="hero-icon">👟</span>
+      <span class="hero-icon">⚡</span>
+      <span class="hero-icon">🏃</span>
+      <span class="hero-icon">⚡</span>
+      <span class="hero-icon">👟</span>
+    </div>
+    <span class="hero-title">Cada Kilómetro Cuenta.</span>
+    <span class="hero-sub">¡Cada Paso También!</span>
+    <span class="hero-tagline">Hecho para correr</span>
+  </div>
+
+  <div class="controls-wrapper">
+    <span class="controls-label">🔍 Buscar</span>
+    <div class="controls">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Buscar zapatos, modelos..." oninput="filterProducts()">
+      </div>
+    </div>
+    <span class="filters-label">👟 Filtrar por categoría</span>
+    <div class="filters" id="filterBtns">
+      <button class="filter-btn active" onclick="setFilter('todos', this)">✦ Todos</button>
+    </div>
+  </div>
+
+  <p class="results-info" id="resultsInfo"></p>
+
+  <div class="grid" id="productGrid"></div>
+</div>
+
+<!-- CARRITO -->
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h2>Tu carrito</h2>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total">
+      <span>Total</span>
+      <span id="cartTotal">$0</span>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">Finalizar pedido →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =============================================
+//  PRODUCTOS — Edita esta lista con los tuyos
+// =============================================
+const products = [
+  { id:1,  name: "NovaRun Velocity Pro",  category: "Hombre", price: 185000, img: "imagenes/zapato1.jpg",  desc: "Zapatillas ligeras para correr con amortiguación suave y suela antideslizante ideal para largas distancias." },
+  { id:2,  name: "NovaRun Air Flex",      category: "Hombre", price: 145000, img: "imagenes/zapato2.jpg",  desc: "Diseño deportivo transpirable con ajuste cómodo y excelente soporte para entrenamientos diarios." },
+  { id:3,  name: "NovaRun Thunder Max",   category: "Hombre", price: 210000, img: "imagenes/zapato3.jpg",  desc: "Modelo premium con tecnología de absorción de impacto y máxima estabilidad para runners exigentes." },
+  { id:4,  name: "NovaRun Street Runner", category: "Hombre", price: 120000, img: "imagenes/zapato4.jpg",  desc: "Estilo urbano deportivo con plantilla acolchada y gran comodidad para uso diario." },
+  { id:5,  name: "NovaRun Carbon Speed",  category: "Hombre", price: 195000, img: "imagenes/zapato5.jpg",  desc: "Zapatillas de alto rendimiento con diseño aerodinámico y respuesta rápida en cada pisada." },
+  { id:6,  name: "NovaRun Sprint X",      category: "Hombre", price: 175000, img: "imagenes/zapato6.jpg",  desc: "Modelo económico ideal para caminatas y entrenamientos ligeros con gran confort." },
+  { id:7,  name: "NovaRun Urban Move",    category: "Hombre", price: 265000, img: "imagenes/zapato7.jpg",  desc: "Diseño moderno con materiales resistentes y tecnología avanzada para mayor durabilidad." },
+  { id:8,  name: "NovaRun Aero Fit",      category: "Hombre", price: 89000,  img: "imagenes/zapato8.jpg",  desc: "Calzado flexible y transpirable perfecto para rutinas deportivas y uso casual." },
+  { id:9,  name: "NovaRun Trail Force",   category: "Hombre", price: 230000, img: "imagenes/zapato9.jpg",  desc: "Especial para terrenos difíciles con agarre reforzado y protección adicional." },
+  { id:10, name: "NovaRun Dynamic Flow",  category: "Hombre", price: 140000, img: "imagenes/zapato10.jpg", desc: "Zapatillas cómodas con diseño ergonómico y excelente amortiguación para correr." },
+  { id:11, name: "NovaRun Pink Motion",   category: "Mujer",  price: 135000, img: "imagenes/zapato11.jpg", desc: "Diseño femenino y moderno con materiales ligeros y máxima comodidad." },
+  { id:12, name: "NovaRun Cloud Step",    category: "Mujer",  price: 220000, img: "imagenes/zapato12.jpg", desc: "Zapatillas premium con amortiguación suave y gran soporte para largas caminatas." },
+  { id:13, name: "NovaRun Soft Energy",   category: "Mujer",  price: 98000,  img: "imagenes/zapato13.jpg", desc: "Modelo cómodo y flexible ideal para entrenamientos y uso diario." },
+  { id:14, name: "NovaRun Golden Fit",    category: "Mujer",  price: 88000,  img: "imagenes/zapato14.jpg", desc: "Diseño elegante y deportivo con ajuste perfecto y gran ligereza." },
+  { id:15, name: "NovaRun Active Pulse",  category: "Mujer",  price: 165000, img: "imagenes/zapato15.jpg", desc: "Calzado deportivo con excelente tracción y plantilla acolchada." },
+  { id:16, name: "NovaRun Comfort Wave",  category: "Mujer",  price: 110000, img: "imagenes/zapato16.jpg", desc: "Diseñadas para brindar suavidad y estabilidad en cada paso." },
+  { id:17, name: "NovaRun Wild Track",    category: "Mujer",  price: 195000, img: "imagenes/zapato17.jpg", desc: "Modelo resistente para exteriores con gran agarre y estilo moderno." },
+  { id:18, name: "NovaRun Urban Glow",    category: "Mujer",  price: 148000, img: "imagenes/zapato18.jpg", desc: "Perfectas para combinar deporte y moda con materiales transpirables." },
+  { id:19, name: "NovaRun Breeze Walk",   category: "Mujer",  price: 72000,  img: "imagenes/zapato19.jpg", desc: "Zapatillas ligeras y frescas ideales para caminatas y actividades casuales." },
+  { id:20, name: "NovaRun Silver Motion", category: "Mujer",  price: 178000, img: "imagenes/zapato20.jpg", desc: "Diseño moderno con gran amortiguación y excelente rendimiento deportivo." },
+];
+
+// =============================================
+let cart = [];
+let currentFilter = "todos";
+
+function formatPrice(p) {
+  return "$" + p.toLocaleString("es-CO");
+}
+
+// Build category filter buttons
+const categories = ["todos", ...new Set(products.map(p => p.category))];
+const filterContainer = document.getElementById("filterBtns");
+filterContainer.innerHTML = "";
+const catIcons = { "todos": "✦", "Hombre": "👨", "Mujer": "👩" };
+categories.forEach(cat => {
+  const btn = document.createElement("button");
+  btn.className = "filter-btn" + (cat === "todos" ? " active" : "");
+  const icon = catIcons[cat] || "👟";
+  btn.innerHTML = icon + " " + cat.charAt(0).toUpperCase() + cat.slice(1);
+  btn.onclick = () => setFilter(cat, btn);
+  filterContainer.appendChild(btn);
+});
+
+function setFilter(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  filterProducts();
+}
+
+function filterProducts() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  const filtered = products.filter(p => {
+    const matchCat = currentFilter === "todos" || p.category === currentFilter;
+    const matchQ = p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  renderGrid(filtered);
+  const info = document.getElementById("resultsInfo");
+  info.textContent = filtered.length === products.length
+    ? `${products.length} productos`
+    : `${filtered.length} de ${products.length} productos`;
+}
+
+function renderGrid(list) {
+  const grid = document.getElementById("productGrid");
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="no-results"><span style="font-size:2.5rem">🔍</span><p>No se encontraron productos.</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p => `
+    <div class="card">
+      <div class="card-img">${p.img ? `<img src="${p.img}" alt="${p.name}">` : (p.emoji || "👟")}</div>
+      <div class="card-body">
+        <div class="card-category">${p.category}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-footer">
+          <span class="price">${formatPrice(p.price)}</span>
+          <button class="add-btn" onclick="addToCart(${p.id})" title="Agregar al carrito">+</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  const existing = cart.find(i => i.id === id);
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({ ...product, qty: 1 });
+  }
+  updateCartUI();
+  showToast("✓ " + product.name + " agregado");
+}
+
+function removeOrDecrement(id) {
+  const idx = cart.findIndex(i => i.id === id);
+  if (idx === -1) return;
+  if (cart[idx].qty > 1) {
+    cart[idx].qty--;
+  } else {
+    cart.splice(idx, 1);
+  }
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById("cartCount").textContent = total;
+
+  const itemsEl = document.getElementById("cartItems");
+  const footerEl = document.getElementById("cartFooter");
+
+  if (cart.length === 0) {
+    itemsEl.innerHTML = `<div class="empty-cart"><span style="font-size:2.5rem">🛒</span><p>Tu carrito está vacío.</p></div>`;
+    footerEl.style.display = "none";
+    return;
+  }
+
+  footerEl.style.display = "block";
+  itemsEl.innerHTML = cart.map(i => `
+    <div class="cart-item">
+      <span class="cart-item-emoji">${i.emoji}</span>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${i.name}</div>
+        <div class="cart-item-price">${formatPrice(i.price)} c/u</div>
+      </div>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="removeOrDecrement(${i.id})">−</button>
+        <span class="qty-num">${i.qty}</span>
+        <button class="qty-btn" onclick="addToCart(${i.id})">+</button>
+      </div>
+    </div>
+  `).join("");
+
+  const grandTotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  document.getElementById("cartTotal").textContent = formatPrice(grandTotal);
+}
+
+function toggleCart() {
+  document.getElementById("cartSidebar").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("open");
+}
+
+function checkout() {
+  alert("¡Gracias por tu compra! Aquí puedes conectar tu pasarela de pagos (Wompi, PayU, etc.)");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+// Init
+filterProducts();
+</script>
+
+<!-- ── AUTH MODAL ── -->
+<div class="modal-overlay" id="authModal" onclick="closeModalOutside(event)">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+
+    <div class="modal-brand">
+      <div class="modal-brand-logo">NOVA<span>Run</span></div>
+    </div>
+
+    <div class="modal-tab-group">
+      <button class="modal-tab active" id="mTabLogin" onclick="switchModalTab('login')">Iniciar sesión</button>
+      <button class="modal-tab" id="mTabReg" onclick="switchModalTab('register')">Registrarme</button>
+    </div>
+
+    <div class="m-msg" id="mMsg"></div>
+
+    <!-- LOGIN -->
+    <form class="modal-form active" id="mLoginForm" onsubmit="doLogin(event)">
+      <div class="m-field">
+        <label>Correo electrónico</label>
+        <div class="m-input-wrap">
+          <span class="m-icon">📧</span>
+          <input type="email" id="mLoginEmail" placeholder="tu@correo.com" required>
+        </div>
+      </div>
+      <div class="m-field">
+        <label>Contraseña</label>
+        <div class="m-input-wrap">
+          <span class="m-icon">🔒</span>
+          <input type="password" id="mLoginPass" placeholder="Tu contraseña" required>
+          <button type="button" class="m-eye" onclick="mToggleEye('mLoginPass',this)">👁️</button>
+        </div>
+      </div>
+      <button type="submit" class="m-submit">Entrar →</button>
+    </form>
+
+    <!-- REGISTER -->
+    <form class="modal-form" id="mRegForm" onsubmit="doRegister(event)">
+      <div class="m-field">
+        <label>Nombre completo</label>
+        <div class="m-input-wrap">
+          <span class="m-icon">👤</span>
+          <input type="text" id="mRegName" placeholder="Tu nombre" required oninput="mValName(this)">
+        </div>
+      </div>
+      <div class="m-field">
+        <label>Correo electrónico</label>
+        <div class="m-input-wrap">
+          <span class="m-icon">📧</span>
+          <input type="email" id="mRegEmail" placeholder="tu@correo.com" required oninput="mValEmail(this)">
+        </div>
+      </div>
+      <div class="m-field">
+        <label>Contraseña</label>
+        <div class="m-input-wrap">
+          <span class="m-icon">🔒</span>
+          <input type="password" id="mRegPass" placeholder="Contraseña segura" required oninput="mValPass(this)">
+          <button type="button" class="m-eye" onclick="mToggleEye('mRegPass',this)">👁️</button>
+        </div>
+        <div class="m-strength"><div class="m-strength-fill" id="mStrength"></div></div>
+        <div class="m-rules">
+          <div class="m-rule" id="mr-len"><div class="m-dot"></div> Mínimo 8 caracteres</div>
+          <div class="m-rule" id="mr-upper"><div class="m-dot"></div> Al menos una MAYÚSCULA</div>
+          <div class="m-rule" id="mr-num"><div class="m-dot"></div> Al menos un número</div>
+          <div class="m-rule" id="mr-lower"><div class="m-dot"></div> Al menos una minúscula</div>
+        </div>
+      </div>
+      <div class="m-field">
+        <label>Confirmar contraseña</label>
+        <div class="m-input-wrap">
+          <span class="m-icon">🔒</span>
+          <input type="password" id="mRegPass2" placeholder="Repite tu contraseña" required oninput="mValPass2(this)">
+          <button type="button" class="m-eye" onclick="mToggleEye('mRegPass2',this)">👁️</button>
+        </div>
+      </div>
+      <button type="submit" class="m-submit">Crear cuenta →</button>
+    </form>
+  </div>
+</div>
+
+<script>
+// ── MODAL CONTROL ──────────────────────────
+function openModal(tab) {
+  document.getElementById('authModal').classList.add('open');
+  switchModalTab(tab || 'login');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('authModal').classList.remove('open');
+  document.body.style.overflow = '';
+  clearMMsg();
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('authModal')) closeModal();
+}
+
+function switchModalTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('mLoginForm').classList.toggle('active', isLogin);
+  document.getElementById('mRegForm').classList.toggle('active', !isLogin);
+  document.getElementById('mTabLogin').classList.toggle('active', isLogin);
+  document.getElementById('mTabReg').classList.toggle('active', !isLogin);
+  clearMMsg();
+}
+
+function showMMsg(text, type) {
+  const el = document.getElementById('mMsg');
+  el.textContent = text;
+  el.className = 'm-msg ' + type;
+}
+
+function clearMMsg() {
+  const el = document.getElementById('mMsg');
+  el.className = 'm-msg';
+  el.textContent = '';
+}
+
+// ── EYE TOGGLE ─────────────────────────────
+function mToggleEye(id, btn) {
+  const input = document.getElementById(id);
+  const isPass = input.type === 'password';
+  input.type = isPass ? 'text' : 'password';
+  btn.textContent = isPass ? '🙈' : '👁️';
+}
+
+// ── VALIDATIONS ────────────────────────────
+function mValName(input) {
+  input.className = input.value.trim().length >= 2 ? 'valid' : 'invalid';
+}
+
+function mValEmail(input) {
+  const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value);
+  input.className = ok ? 'valid' : (input.value ? 'invalid' : '');
+}
+
+function getStrength(pass) {
+  return { len: pass.length >= 8, upper: /[A-Z]/.test(pass), num: /[0-9]/.test(pass), lower: /[a-z]/.test(pass) };
+}
+
+function mValPass(input) {
+  const pass = input.value;
+  const r = getStrength(pass);
+  const met = Object.values(r).filter(Boolean).length;
+  Object.entries(r).forEach(([k, ok]) => {
+    const el = document.getElementById('mr-' + k);
+    if (el) el.className = 'm-rule ' + (ok ? 'met' : (pass ? 'fail' : ''));
+  });
+  const fill = document.getElementById('mStrength');
+  fill.style.width = (met * 25) + '%';
+  fill.style.background = ['','#e63946','#ff8c42','#f4a261','#2a9d5c'][met] || '#ccc';
+  input.className = pass ? (Object.values(r).every(Boolean) ? 'valid' : 'invalid') : '';
+}
+
+function mValPass2(input) {
+  const pass1 = document.getElementById('mRegPass').value;
+  input.className = input.value ? (input.value === pass1 ? 'valid' : 'invalid') : '';
+}
+
+// ── USERS STORAGE ──────────────────────────
+function getUsers() { return JSON.parse(localStorage.getItem('novarun_users') || '[]'); }
+function saveUsers(u) { localStorage.setItem('novarun_users', JSON.stringify(u)); }
+
+// ── REGISTER ───────────────────────────────
+function doRegister(e) {
+  e.preventDefault();
+  clearMMsg();
+  const name  = document.getElementById('mRegName').value.trim();
+  const email = document.getElementById('mRegEmail').value.trim().toLowerCase();
+  const pass  = document.getElementById('mRegPass').value;
+  const pass2 = document.getElementById('mRegPass2').value;
+
+  if (name.length < 2) return showMMsg('⚠️ Ingresa un nombre válido.', 'error');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMMsg('⚠️ Correo no válido.', 'error');
+  const r = getStrength(pass);
+  if (!r.len)   return showMMsg('⚠️ Mínimo 8 caracteres.', 'error');
+  if (!r.upper) return showMMsg('⚠️ Necesitas al menos una MAYÚSCULA.', 'error');
+  if (!r.num)   return showMMsg('⚠️ Necesitas al menos un número.', 'error');
+  if (!r.lower) return showMMsg('⚠️ Necesitas al menos una minúscula.', 'error');
+  if (pass !== pass2) return showMMsg('⚠️ Las contraseñas no coinciden.', 'error');
+
+  const users = getUsers();
+  if (users.find(u => u.email === email)) return showMMsg('⚠️ Este correo ya está registrado.', 'error');
+
+  users.push({ name, email, pass });
+  saveUsers(users);
+  showMMsg('✅ ¡Cuenta creada! Ahora inicia sesión.', 'success');
+  document.getElementById('mRegForm').reset();
+  setTimeout(() => switchModalTab('login'), 2000);
+}
+
+// ── LOGIN ──────────────────────────────────
+function doLogin(e) {
+  e.preventDefault();
+  clearMMsg();
+  const email = document.getElementById('mLoginEmail').value.trim().toLowerCase();
+  const pass  = document.getElementById('mLoginPass').value;
+  const user  = getUsers().find(u => u.email === email && u.pass === pass);
+  if (!user) return showMMsg('⚠️ Correo o contraseña incorrectos.', 'error');
+
+  localStorage.setItem('novarun_session', JSON.stringify({ name: user.name, email: user.email }));
+  showMMsg('✅ ¡Bienvenido, ' + user.name + '!', 'success');
+  setTimeout(() => { closeModal(); updateAuthArea(); }, 1200);
+}
+
+// ── SESSION ────────────────────────────────
+function getSession() {
+  try { return JSON.parse(localStorage.getItem('novarun_session')); } catch { return null; }
+}
+
+function logout() {
+  localStorage.removeItem('novarun_session');
+  updateAuthArea();
+}
+
+function updateAuthArea() {
+  const area = document.getElementById('authArea');
+  const session = getSession();
+  if (session) {
+    const initials = session.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
+    area.innerHTML = \`
+      <div class="user-info">
+        <div class="user-avatar" title="\${session.name}">\${initials}</div>
+        <div>
+          <div class="user-name">\${session.name.split(' ')[0]}</div>
+          <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+        </div>
+      </div>
+    \`;
+  } else {
+    area.innerHTML = '<button class="auth-btn" onclick="openModal(\'login\')">👤 Iniciar sesión</button>';
+  }
+}
+
+// Init on load
+updateAuthArea();
+</script>
+
+</body>
+</html>
+
