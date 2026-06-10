@@ -1413,18 +1413,15 @@ function updateAuthArea() {
   const area = document.getElementById('authArea');
   const session = getSession();
   if (session) {
-    const initials = session.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0,2);
-    area.innerHTML = \`
-      <div class="user-info">
-        <div class="user-avatar" title="\${session.name}">\${initials}</div>
-        <div>
-          <div class="user-name">\${session.name.split(' ')[0]}</div>
-          <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
-        </div>
-      </div>
-    \`;
+    const initials = session.name.split(' ').map(function(w){ return w[0]; }).join('').toUpperCase().slice(0,2);
+    area.innerHTML = '<div class="user-info">' +
+      '<div class="user-avatar" title="' + session.name + '">' + initials + '</div>' +
+      '<div>' +
+      '<div class="user-name">' + session.name.split(' ')[0] + '</div>' +
+      '<button class="logout-btn" onclick="logout()">Cerrar sesión</button>' +
+      '</div></div>';
   } else {
-    area.innerHTML = '<button class="auth-btn" onclick="openModal(\'login\')">👤 Iniciar sesión</button>';
+    area.innerHTML = '<button class="auth-btn" onclick="openModal('login')">&#128100; Iniciar sesión</button>';
   }
 }
 
